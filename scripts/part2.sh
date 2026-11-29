@@ -33,8 +33,8 @@ cp -r "${BASE_DIR}/files/." "${SRC_DIR}/files/"
 # 确保首次开机脚本有执行权限（git 有时不保留执行位）
 find "${SRC_DIR}/files/etc/uci-defaults" -type f -exec chmod +x {} \;
 
-if [[ " ${DEVICE} " =~ (h3c_magic-nx30-pro|nokia_xg-040g-mf-ubi|nokia_xg-040g-md-ubi|fiberhome_hg5382a) ]]; then
-  echo "==== 当前设备：跳过 Mihomo Meta 核心写回 ===="
+if [ "${DEVICE}" = "h3c_magic-nx30-pro" ]; then
+  echo "==== H3C NX30 Pro：跳过 Mihomo Meta 核心写回 ===="
   rm -rf "${SRC_DIR}/files/etc/openclash"
 else
   echo "==== 写回预编译的 Mihomo Meta 核心 ===="
