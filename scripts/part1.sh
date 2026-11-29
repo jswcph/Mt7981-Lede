@@ -475,7 +475,7 @@ grep -nE '^[[:space:]]*src-' "${FEEDS_FILE}" || true
 unset FEEDS_FILE
 
 #=================================================
-if [[ ! " ${DEVICE:-} " =~ (h3c_magic-nx30-pro|nokia_xg-040g-mf-ubi|nokia_xg-040g-md-ubi|fiberhome_hg5382a) ]]; then
+if [ "${DEVICE:-}" != "h3c_magic-nx30-pro" ]; then
 # [4/5] 编译 Mihomo Meta ARM64
 #=================================================
 
@@ -606,7 +606,7 @@ echo "==== Mihomo Meta 核心准备完成 ===="
 #=================================================
 
 else
-  echo ">>> 当前设备：跳过 Mihomo Meta 核心编译和安装"
+  echo ">>> H3C NX30 Pro：跳过 Mihomo Meta 核心编译和安装"
 fi
 
 # [5/5] 更新并安装所有 Feeds
