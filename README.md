@@ -21,7 +21,7 @@
 1. 在 `config/devices/` 下新建 `你的型号.config`，写好 `CONFIG_TARGET_...DEVICE_xxx=y`
 2. 在 `.github/workflows/build-openwrt.yml` 的 `workflow_dispatch.inputs.device.options` 和 `prepare` job 的 all 分支里加上新设备名
 
-RG-X30E 已加入 `main` 分支的 Lede-OpenWrt 工作流。选择 `ruijie_rg-x30e` 编译时，脚本会把从设备固件提取的 DTS 和镜像定义注入所选 LEDE 源码，仅对该机型生效。
+RG-X30E 和 RG-X30E Pro 已加入 `main` 分支的 Lede-OpenWrt 工作流。选择 `ruijie_rg-x30e` 编译时，脚本会把从设备固件提取的 DTS 和镜像定义注入所选 LEDE 源码，仅对该机型生效。
 
 ## 新增/更换插件
 
