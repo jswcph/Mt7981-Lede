@@ -242,6 +242,44 @@ fi
 #=================================================
 # 注入设备树与镜像定义；只在选择该设备时添加
 #=================================================
+if [ "\${DEVICE:-}" = "ruijie_rg-x30e" ]; then
+  echo "==== 准备 Ruijie RG-X30E 设备支持 ===="
+  RUIJIE_DTS_SRC="\${GITHUB_WORKSPACE}/patches/mt7981b-ruijie-rg-x30e.dts"
+  RUIJIE_DTS_DST="\${SRC_DIR}/target/linux/mediatek/dts/mt7981b-ruijie-rg-x30e.dts"
+  RUIJIE_IMAGE_MK="\${SRC_DIR}/target/linux/mediatek/image/filogic.mk"
+
+  if [ ! -s "\${RUIJIE_DTS_SRC}" ]; then
+    echo "ERROR: 找不到 Ruijie RG-X30E DTS: \${RUIJIE_DTS_SRC}"
+    exit 1
+  fi
+  if [ ! -f "\${RUIJIE_IMAGE_MK}" ]; then
+    echo "ERROR: 找不到 Filogic 镜像定义文件: \${RUIJIE_IMAGE_MK}"
+    exit 1
+  fi
+
+  install -D -m 0644 "\${RUIJIE_DTS_SRC}" "\${RUIJIE_DTS_DST}"
+
+  if ! grep -q 'define Device/ruijie_rg-x30e' "\${RUIJIE_IMAGE_MK}"; then
+    cat >> "\${RUIJIE_IMAGE_MK}" <<'RUIJIE_DEVICE_EOF'
+
+define Device/ruijie_rg-x30e
+  DEVICE_VENDOR := Ruijie
+  DEVICE_MODEL := RG-X30E
+  DEVICE_DTS := mt7981b-ruijie-rg-x30e
+  DEVICE_DTS_DIR := ../dts
+  UBINIZE_OPTS := -E 5
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  KERNEL_IN_UBI := 1
+  DEVICE_PACKAGES := kmod-mt7981-firmware mt7981-wo-firmware
+  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+endef
+TARGET_DEVICES += ruijie_rg-x30e
+RUIJIE_DEVICE_EOF
+  fi
+  echo ">>> Ruijie RG-X30E DTS 与镜像定义已准备"
+fi
+
 if [ "${DEVICE:-}" = "tenda_be12-pro" ]; then
   echo "==== 准备 Tenda BE12 Pro 设备支持 ===="
   TENDA_DTS_SRC="${GITHUB_WORKSPACE}/patches/mt7987a-tenda-be12-pro.dts"
