@@ -350,8 +350,7 @@ define Device/ruijie_rg-x60-107m
   PAGESIZE := 2048
   IMAGE_SIZE := 109568k
   KERNEL_IN_UBI := 1
-  DEVICE_PACKAGES := kmod-mt7986-firmware mt7986-wo-firmware \\
-\tairoha-en8811h-firmware kmod-phy-airoha-en8811h
+  DEVICE_PACKAGES := kmod-mt7986-firmware mt7986-wo-firmware airoha-en8811h-firmware kmod-phy-airoha-en8811h
   IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
 endef
 TARGET_DEVICES += ruijie_rg-x60-107m
@@ -398,7 +397,6 @@ if wifi_mac.count(old_wifi) != 1:
     raise SystemExit("ERROR: 无法唯一定位 RG-X60 Pro 无线 MAC 配置，拒绝继续")
 wifi_mac_path.write_text(wifi_mac.replace(old_wifi, new_wifi, 1))
 print("已配置 X60 New 的 LAN/WAN 接口与网卡 MAC 地址")
-PY
 PY
 
   echo ">>> Ruijie RG-X60 New DTS、镜像和网络定义已准备"
