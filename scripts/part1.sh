@@ -242,25 +242,25 @@ fi
 #=================================================
 # 注入设备树与镜像定义；只在选择该设备时添加
 #=================================================
-if [ "\${DEVICE:-}" = "ruijie_rg-x30e" ]; then
+if [ "${DEVICE:-}" = "ruijie_rg-x30e" ]; then
   echo "==== 准备 Ruijie RG-X30E 设备支持 ===="
-  RUIJIE_DTS_SRC="\${GITHUB_WORKSPACE}/patches/mt7981b-ruijie-rg-x30e.dts"
-  RUIJIE_DTS_DST="\${SRC_DIR}/target/linux/mediatek/dts/mt7981b-ruijie-rg-x30e.dts"
-  RUIJIE_IMAGE_MK="\${SRC_DIR}/target/linux/mediatek/image/filogic.mk"
+  RUIJIE_DTS_SRC="${GITHUB_WORKSPACE}/patches/mt7981b-ruijie-rg-x30e.dts"
+  RUIJIE_DTS_DST="${SRC_DIR}/target/linux/mediatek/dts/mt7981b-ruijie-rg-x30e.dts"
+  RUIJIE_IMAGE_MK="${SRC_DIR}/target/linux/mediatek/image/filogic.mk"
 
-  if [ ! -s "\${RUIJIE_DTS_SRC}" ]; then
-    echo "ERROR: 找不到 Ruijie RG-X30E DTS: \${RUIJIE_DTS_SRC}"
+  if [ ! -s "${RUIJIE_DTS_SRC}" ]; then
+    echo "ERROR: 找不到 Ruijie RG-X30E DTS: ${RUIJIE_DTS_SRC}"
     exit 1
   fi
-  if [ ! -f "\${RUIJIE_IMAGE_MK}" ]; then
-    echo "ERROR: 找不到 Filogic 镜像定义文件: \${RUIJIE_IMAGE_MK}"
+  if [ ! -f "${RUIJIE_IMAGE_MK}" ]; then
+    echo "ERROR: 找不到 Filogic 镜像定义文件: ${RUIJIE_IMAGE_MK}"
     exit 1
   fi
 
-  install -D -m 0644 "\${RUIJIE_DTS_SRC}" "\${RUIJIE_DTS_DST}"
+  install -D -m 0644 "${RUIJIE_DTS_SRC}" "${RUIJIE_DTS_DST}"
 
-  if ! grep -q 'define Device/ruijie_rg-x30e' "\${RUIJIE_IMAGE_MK}"; then
-    cat >> "\${RUIJIE_IMAGE_MK}" <<'RUIJIE_DEVICE_EOF'
+  if ! grep -q 'define Device/ruijie_rg-x30e' "${RUIJIE_IMAGE_MK}"; then
+    cat >> "${RUIJIE_IMAGE_MK}" <<'RUIJIE_DEVICE_EOF'
 
 define Device/ruijie_rg-x30e
   DEVICE_VENDOR := Ruijie
@@ -281,25 +281,25 @@ RUIJIE_DEVICE_EOF
   echo ">>> Ruijie RG-X30E DTS 与镜像定义已准备"
 fi
 
-if [ "\${DEVICE:-}" = "ruijie_rg-x30e-pro" ]; then
+if [ "${DEVICE:-}" = "ruijie_rg-x30e-pro" ]; then
   echo "==== 准备 Ruijie RG-X30E Pro 设备支持 ===="
-  RUIJIE_PRO_DTS_SRC="\${GITHUB_WORKSPACE}/patches/mt7981b-ruijie-rg-x30e-pro.dts"
-  RUIJIE_PRO_DTS_DST="\${SRC_DIR}/target/linux/mediatek/dts/mt7981b-ruijie-rg-x30e-pro.dts"
-  RUIJIE_PRO_IMAGE_MK="\${SRC_DIR}/target/linux/mediatek/image/filogic.mk"
+  RUIJIE_PRO_DTS_SRC="${GITHUB_WORKSPACE}/patches/mt7981b-ruijie-rg-x30e-pro.dts"
+  RUIJIE_PRO_DTS_DST="${SRC_DIR}/target/linux/mediatek/dts/mt7981b-ruijie-rg-x30e-pro.dts"
+  RUIJIE_PRO_IMAGE_MK="${SRC_DIR}/target/linux/mediatek/image/filogic.mk"
 
-  if [ ! -s "\${RUIJIE_PRO_DTS_SRC}" ]; then
-    echo "ERROR: 找不到 Ruijie RG-X30E Pro DTS: \${RUIJIE_PRO_DTS_SRC}"
+  if [ ! -s "${RUIJIE_PRO_DTS_SRC}" ]; then
+    echo "ERROR: 找不到 Ruijie RG-X30E Pro DTS: ${RUIJIE_PRO_DTS_SRC}"
     exit 1
   fi
-  if [ ! -f "\${RUIJIE_PRO_IMAGE_MK}" ]; then
-    echo "ERROR: 找不到 Filogic 镜像定义文件: \${RUIJIE_PRO_IMAGE_MK}"
+  if [ ! -f "${RUIJIE_PRO_IMAGE_MK}" ]; then
+    echo "ERROR: 找不到 Filogic 镜像定义文件: ${RUIJIE_PRO_IMAGE_MK}"
     exit 1
   fi
 
-  install -D -m 0644 "\${RUIJIE_PRO_DTS_SRC}" "\${RUIJIE_PRO_DTS_DST}"
+  install -D -m 0644 "${RUIJIE_PRO_DTS_SRC}" "${RUIJIE_PRO_DTS_DST}"
 
-  if ! grep -q 'define Device/ruijie_rg-x30e-pro' "\${RUIJIE_PRO_IMAGE_MK}"; then
-    cat >> "\${RUIJIE_PRO_IMAGE_MK}" <<'RUIJIE_PRO_DEVICE_EOF'
+  if ! grep -q 'define Device/ruijie_rg-x30e-pro' "${RUIJIE_PRO_IMAGE_MK}"; then
+    cat >> "${RUIJIE_PRO_IMAGE_MK}" <<'RUIJIE_PRO_DEVICE_EOF'
 
 define Device/ruijie_rg-x30e-pro
   DEVICE_VENDOR := Ruijie
@@ -320,7 +320,77 @@ RUIJIE_PRO_DEVICE_EOF
   echo ">>> Ruijie RG-X30E Pro DTS 与镜像定义已准备"
 fi
 
-if [ "\${DEVICE:-}" = "tenda_be12-pro" ]; then
+if [ "${DEVICE:-}" = "ruijie_rg-x60-107m" ]; then
+  echo "==== 准备 Ruijie RG-X60 New (107M) 设备支持 ===="
+  RUIJIE_X60_DTS_SRC="${GITHUB_WORKSPACE}/patches/mt7986a-ruijie-rg-x60-107m.dts"
+  RUIJIE_X60_DTS_DST="${SRC_DIR}/target/linux/mediatek/dts/mt7986a-ruijie-rg-x60-107m.dts"
+  RUIJIE_X60_IMAGE_MK="${SRC_DIR}/target/linux/mediatek/image/filogic.mk"
+  RUIJIE_X60_NETWORK="${SRC_DIR}/target/linux/mediatek/filogic/base-files/etc/board.d/02_network"
+  RUIJIE_X60_WIFI_MAC="${SRC_DIR}/target/linux/mediatek/filogic/base-files/etc/hotplug.d/ieee80211/11_fix_wifi_mac"
+
+  for required in "${RUIJIE_X60_DTS_SRC}" "${RUIJIE_X60_IMAGE_MK}" "${RUIJIE_X60_NETWORK}" "${RUIJIE_X60_WIFI_MAC}"; do
+    if [ ! -s "${required}" ]; then
+      echo "ERROR: X60 New 设备支持所需文件不存在: ${required}"
+      exit 1
+    fi
+  done
+
+  install -D -m 0644 "${RUIJIE_X60_DTS_SRC}" "${RUIJIE_X60_DTS_DST}"
+
+  if ! grep -q 'define Device/ruijie_rg-x60-107m' "${RUIJIE_X60_IMAGE_MK}"; then
+    cat >> "${RUIJIE_X60_IMAGE_MK}" <<'RUIJIE_X60_DEVICE_EOF'
+
+define Device/ruijie_rg-x60-107m
+  DEVICE_VENDOR := Ruijie
+  DEVICE_MODEL := RG-X60 New (107M)
+  DEVICE_DTS := mt7986a-ruijie-rg-x60-107m
+  DEVICE_DTS_DIR := ../dts
+  UBINIZE_OPTS := -E 5
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  IMAGE_SIZE := 109568k
+  KERNEL_IN_UBI := 1
+  DEVICE_PACKAGES := kmod-mt7986-firmware mt7986-wo-firmware \\
+\tairoha-en8811h-firmware kmod-phy-airoha-en8811h
+  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+endef
+TARGET_DEVICES += ruijie_rg-x60-107m
+RUIJIE_X60_DEVICE_EOF
+  fi
+
+  python3 - "${RUIJIE_X60_NETWORK}" "${RUIJIE_X60_WIFI_MAC}" <<'PY'
+import pathlib
+import sys
+
+network_path = pathlib.Path(sys.argv[1])
+wifi_mac_path = pathlib.Path(sys.argv[2])
+
+network = network_path.read_text()
+old_network = '\\truijie,rg-x60-pro)\\n\\t\\tucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" eth1\\n\\t\\t;;'
+new_network = old_network + '\\n\\truijie,rg-x60-107m)\\n\\t\\tucidef_set_interfaces_lan_wan "lan1 lan2 lan3" eth1\\n\\t\\t;;'
+if network.count(old_network) != 1:
+    raise SystemExit("ERROR: 无法唯一定位 RG-X60 Pro 网络配置，拒绝继续")
+network_path.write_text(network.replace(old_network, new_network, 1))
+
+mac_old = '\\truijie,rg-x60-pro)\\n\\t\\tlabel_mac=$(mtd_get_mac_ascii product_info ethaddr)\\n\\t\\twan_mac=$label_mac\\n\\t\\tlan_mac=$(macaddr_add "$label_mac" 1)\\n\\t\\t;;'
+mac_new = '\\truijie,rg-x60-pro|ruijie,rg-x60-107m)\\n\\t\\tlabel_mac=$(mtd_get_mac_ascii product_info ethaddr)\\n\\t\\twan_mac=$label_mac\\n\\t\\tlan_mac=$(macaddr_add "$label_mac" 1)\\n\\t\\t;;'
+if network.count(mac_old) != 1:
+    raise SystemExit("ERROR: 无法唯一定位 RG-X60 Pro 有线 MAC 配置，拒绝继续")
+network_path.write_text(network.replace(mac_old, mac_new, 1))
+
+wifi_mac = wifi_mac_path.read_text()
+wifi_old = '\\truijie,rg-x60-pro)\\n\\t\\taddr=$(mtd_get_mac_ascii product_info ethaddr)\\n\\t\\t[ "$PHYNBR" = "0" ] && macaddr_add $addr 2 > /sys${DEVPATH}/macaddress\\n\\t\\t[ "$PHYNBR" = "1" ] && macaddr_add $addr 3 > /sys${DEVPATH}/macaddress\\n\\t\\t;;'
+wifi_new = '\\truijie,rg-x60-pro|\\\\\\n\\truijie,rg-x60-107m)\\n\\t\\taddr=$(mtd_get_mac_ascii product_info ethaddr)\\n\\t\\t[ "$PHYNBR" = "0" ] && macaddr_add $addr 2 > /sys${DEVPATH}/macaddress\\n\\t\\t[ "$PHYNBR" = "1" ] && macaddr_add $addr 3 > /sys${DEVPATH}/macaddress\\n\\t\\t;;'
+if wifi_mac.count(wifi_old) != 1:
+    raise SystemExit("ERROR: 无法唯一定位 RG-X60 Pro 无线 MAC 配置，拒绝继续")
+wifi_mac_path.write_text(wifi_mac.replace(wifi_old, wifi_new, 1))
+print("已配置 X60 New 的 LAN/WAN 接口与网卡 MAC 地址")
+PY
+
+  echo ">>> Ruijie RG-X60 New DTS、镜像和网络定义已准备"
+fi
+
+if [ "${DEVICE:-}" = "tenda_be12-pro" ]; then
   echo "==== 准备 Tenda BE12 Pro 设备支持 ===="
   TENDA_DTS_SRC="${GITHUB_WORKSPACE}/patches/mt7987a-tenda-be12-pro.dts"
   TENDA_DTS_DST="${SRC_DIR}/target/linux/mediatek/dts/mt7987a-tenda-be12-pro.dts"
