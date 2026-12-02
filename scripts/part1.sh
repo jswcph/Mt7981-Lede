@@ -459,19 +459,25 @@ fi
 if [ "${DEVICE:-}" = "ruijie_rg-x60-107m" ]; then
   echo "==== 准备 Ruijie RG-X60 New (107M) 设备支持 ===="
   RUIJIE_X60_DTS_SRC="${GITHUB_WORKSPACE}/patches/mt7986a-ruijie-rg-x60-107m.dts"
-  RUIJIE_X60_DTS_DST="${SRC_DIR}/target/linux/mediatek/dts/mt7986a-ruijie-rg-x60-107m.dts"
+  RUIJIE_X60_DTSI_SRC="${GITHUB_WORKSPACE}/patches/mt7986a-ruijie-rg-x60.dtsi"
+  RUIJIE_X60_BASE_DTSI_SRC="${GITHUB_WORKSPACE}/patches/mt7986a-ruijie-rg-x60-base.dtsi"
+  RUIJIE_X60_UBI_DTSI_SRC="${GITHUB_WORKSPACE}/patches/mt7986a-ruijie-ubi-107m.dtsi"
+  RUIJIE_X60_DTS_DST_DIR="${SRC_DIR}/target/linux/mediatek/dts"
   RUIJIE_X60_IMAGE_MK="${SRC_DIR}/target/linux/mediatek/image/filogic.mk"
   RUIJIE_X60_NETWORK="${SRC_DIR}/target/linux/mediatek/filogic/base-files/etc/board.d/02_network"
   RUIJIE_X60_WIFI_MAC="${SRC_DIR}/target/linux/mediatek/filogic/base-files/etc/hotplug.d/ieee80211/11_fix_wifi_mac"
 
-  for required in "${RUIJIE_X60_DTS_SRC}" "${RUIJIE_X60_IMAGE_MK}" "${RUIJIE_X60_NETWORK}" "${RUIJIE_X60_WIFI_MAC}"; do
+  for required in "${RUIJIE_X60_DTS_SRC}" "${RUIJIE_X60_DTSI_SRC}" "${RUIJIE_X60_BASE_DTSI_SRC}" "${RUIJIE_X60_UBI_DTSI_SRC}" "${RUIJIE_X60_IMAGE_MK}" "${RUIJIE_X60_NETWORK}" "${RUIJIE_X60_WIFI_MAC}"; do
     if [ ! -s "${required}" ]; then
       echo "ERROR: X60 New 设备支持所需文件不存在: ${required}"
       exit 1
     fi
   done
 
-  install -D -m 0644 "${RUIJIE_X60_DTS_SRC}" "${RUIJIE_X60_DTS_DST}"
+  install -D -m 0644 "${RUIJIE_X60_DTS_SRC}" "${RUIJIE_X60_DTS_DST_DIR}/mt7986a-ruijie-rg-x60-107m.dts"
+  install -D -m 0644 "${RUIJIE_X60_DTSI_SRC}" "${RUIJIE_X60_DTS_DST_DIR}/mt7986a-ruijie-rg-x60.dtsi"
+  install -D -m 0644 "${RUIJIE_X60_BASE_DTSI_SRC}" "${RUIJIE_X60_DTS_DST_DIR}/mt7986a-ruijie-rg-x60-base.dtsi"
+  install -D -m 0644 "${RUIJIE_X60_UBI_DTSI_SRC}" "${RUIJIE_X60_DTS_DST_DIR}/mt7986a-ruijie-ubi-107m.dtsi"
 
   if ! grep -q 'define Device/ruijie_rg-x60-107m' "${RUIJIE_X60_IMAGE_MK}"; then
     cat >> "${RUIJIE_X60_IMAGE_MK}" <<'RUIJIE_X60_DEVICE_EOF'
@@ -481,6 +487,7 @@ define Device/ruijie_rg-x60-107m
   DEVICE_MODEL := RG-X60 New (107M)
   DEVICE_DTS := mt7986a-ruijie-rg-x60-107m
   DEVICE_DTS_DIR := ../dts
+  SUPPORTED_DEVICES := ruijie,rg-x60 ruijie,rg-x60-107m
   UBINIZE_OPTS := -E 5
   BLOCKSIZE := 128k
   PAGESIZE := 2048
