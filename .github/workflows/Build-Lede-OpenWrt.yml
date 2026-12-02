@@ -105,6 +105,27 @@ jobs:
           docker-images: true
           swap-storage: false
 
+      # 提速缓存：dl（下载的源码包）和 .ccache（已编译的目标文件）。
+      # LEDE 的 rules.mk 里 CONFIG_CCACHE 开启后，ccache 目录默认就是源码根目录下的 .ccache，
+      # 下次构建直接复用，不用重新下载、重新编译工具链和没改过的包。
+      # 注意：缓存 key 不带设备名，21 个机型共用同一份缓存（工具链和大部分包都一样）；
+      # ccache 和 dl 都是按内容校验的，缓存旧了只会多一次编译，不会编错。
+      - name: 缓存下载目录 dl
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.WORKDIR }}/openwrt/dl
+          key: dl-${{ hashFiles('config/**') }}
+          restore-keys: |
+            dl-
+
+      - name: 缓存 ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.WORKDIR }}/openwrt/.ccache
+          key: ccache-${{ hashFiles('config/**') }}
+          restore-keys: |
+            ccache-
+
       - name: part1 - 准备编译环境与源码
         run: |
           chmod +x scripts/part1.sh
@@ -131,9 +152,9 @@ jobs:
       - name: 开始编译固件
         run: |
           cd "$WORKDIR/openwrt"
-          echo "使用 2 线程编译，设备：$DEVICE"
-          if ! make -j2 V=sc; then
-            echo "2线程编译失败，降级为单线程..."
+          echo "使用 $(nproc) 线程编译，设备：$DEVICE"
+          if ! make -j"$(nproc)" V=sc; then
+            echo "$(nproc)线程编译失败，降级为单线程..."
             make -j1 V=sc
           fi
         timeout-minutes: 300
