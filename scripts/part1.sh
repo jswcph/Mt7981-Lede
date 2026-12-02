@@ -545,6 +545,99 @@ PY
   echo ">>> Ruijie RG-X60 New DTS、镜像和网络定义已准备"
 fi
 
+if [ "${DEVICE:-}" = "ruijie_ew-6000gx-pro" ]; then
+  echo "==== 准备 Ruijie EW-6000GX Pro (107M) 设备支持 ===="
+  RUIJIE_EW6000_DTS_SRC="${GITHUB_WORKSPACE}/patches/mt7986a-ruijie-ew-6000gx-pro-107m.dts"
+  RUIJIE_EW6000_DTSI_SRC="${GITHUB_WORKSPACE}/patches/mt7986a-ruijie-ew-6000gx-pro.dtsi"
+  RUIJIE_EW6000_BASE_DTSI_SRC="${GITHUB_WORKSPACE}/patches/mt7986a-ruijie-rg-x60-base.dtsi"
+  RUIJIE_EW6000_UBI_DTSI_SRC="${GITHUB_WORKSPACE}/patches/mt7986a-ruijie-ubi-107m.dtsi"
+  RUIJIE_EW6000_DTS_DST_DIR="${SRC_DIR}/target/linux/mediatek/dts"
+  RUIJIE_EW6000_IMAGE_MK="${SRC_DIR}/target/linux/mediatek/image/filogic.mk"
+  RUIJIE_EW6000_NETWORK="${SRC_DIR}/target/linux/mediatek/filogic/base-files/etc/board.d/02_network"
+  RUIJIE_EW6000_WIFI_MAC="${SRC_DIR}/target/linux/mediatek/filogic/base-files/etc/hotplug.d/ieee80211/11_fix_wifi_mac"
+
+  for required in "${RUIJIE_EW6000_DTS_SRC}" "${RUIJIE_EW6000_DTSI_SRC}" "${RUIJIE_EW6000_BASE_DTSI_SRC}" "${RUIJIE_EW6000_UBI_DTSI_SRC}" "${RUIJIE_EW6000_IMAGE_MK}" "${RUIJIE_EW6000_NETWORK}" "${RUIJIE_EW6000_WIFI_MAC}"; do
+    if [ ! -s "${required}" ]; then
+      echo "ERROR: EW-6000GX Pro 设备支持所需文件不存在: ${required}"
+      exit 1
+    fi
+  done
+
+  install -D -m 0644 "${RUIJIE_EW6000_DTS_SRC}" "${RUIJIE_EW6000_DTS_DST_DIR}/mt7986a-ruijie-ew-6000gx-pro-107m.dts"
+  install -D -m 0644 "${RUIJIE_EW6000_DTSI_SRC}" "${RUIJIE_EW6000_DTS_DST_DIR}/mt7986a-ruijie-ew-6000gx-pro.dtsi"
+  install -D -m 0644 "${RUIJIE_EW6000_BASE_DTSI_SRC}" "${RUIJIE_EW6000_DTS_DST_DIR}/mt7986a-ruijie-rg-x60-base.dtsi"
+  install -D -m 0644 "${RUIJIE_EW6000_UBI_DTSI_SRC}" "${RUIJIE_EW6000_DTS_DST_DIR}/mt7986a-ruijie-ubi-107m.dtsi"
+
+  if ! grep -q 'define Device/ruijie_ew-6000gx-pro' "${RUIJIE_EW6000_IMAGE_MK}"; then
+    cat >> "${RUIJIE_EW6000_IMAGE_MK}" <<'RUIJIE_EW6000_DEVICE_EOF'
+
+define Device/ruijie_ew-6000gx-pro
+  DEVICE_VENDOR := Ruijie
+  DEVICE_MODEL := EW-6000GX Pro
+  DEVICE_VARIANT := (107m)
+  DEVICE_ALT0_VENDOR := Ruijie
+  DEVICE_ALT0_MODEL := RG-X60 New
+  DEVICE_ALT0_VARIANT := (107m)
+  DEVICE_DTS := mt7986a-ruijie-ew-6000gx-pro-107m
+  DEVICE_DTS_DIR := ../dts
+  SUPPORTED_DEVICES := ruijie,ew-6000gx-pro-107m ruijie,rg-x60-new-107m
+  UBINIZE_OPTS := -E 5
+  BLOCKSIZE := 128k
+  PAGESIZE := 2048
+  IMAGE_SIZE := 109568k
+  KERNEL_IN_UBI := 1
+  DEVICE_PACKAGES := kmod-mt7986-firmware mt7986-wo-firmware airoha-en8811h-firmware kmod-phy-airoha-en8811h
+  IMAGE/sysupgrade.bin := sysupgrade-tar | append-metadata
+endef
+TARGET_DEVICES += ruijie_ew-6000gx-pro
+RUIJIE_EW6000_DEVICE_EOF
+  fi
+
+  python3 - "$RUIJIE_EW6000_NETWORK" "$RUIJIE_EW6000_WIFI_MAC" <<'PY'
+import pathlib
+import sys
+
+network_path = pathlib.Path(sys.argv[1])
+wifi_mac_path = pathlib.Path(sys.argv[2])
+
+network = network_path.read_text()
+old_network = """	ruijie,rg-x60-pro)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" eth1
+		;;"""
+new_network = old_network + """
+	ruijie,ew-6000gx-pro*)
+		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" eth1
+		;;"""
+if network.count(old_network) != 1:
+    raise SystemExit("ERROR: 无法唯一定位 RG-X60 Pro 网络配置，拒绝继续")
+network = network.replace(old_network, new_network, 1)
+
+old_mac = """	ruijie,rg-x60-pro)
+		label_mac=$(mtd_get_mac_ascii product_info ethaddr)
+		wan_mac=$label_mac
+		lan_mac=$(macaddr_add "$label_mac" 1)
+		;;"""
+new_mac = """	ruijie,rg-x60-pro|ruijie,ew-6000gx-pro*)
+		label_mac=$(mtd_get_mac_ascii product_info ethaddr)
+		wan_mac=$label_mac
+		lan_mac=$(macaddr_add "$label_mac" 1)
+		;;"""
+if network.count(old_mac) != 1:
+    raise SystemExit("ERROR: 无法唯一定位 RG-X60 Pro 有线 MAC 配置，拒绝继续")
+network_path.write_text(network.replace(old_mac, new_mac, 1))
+
+wifi_mac = wifi_mac_path.read_text()
+old_wifi = "\truijie,rg-x60-pro)"
+new_wifi = "\truijie,rg-x60-pro|" + chr(92) + "\n\truijie,ew-6000gx-pro*)"
+if wifi_mac.count(old_wifi) != 1:
+    raise SystemExit("ERROR: 无法唯一定位 RG-X60 Pro 无线 MAC 配置，拒绝继续")
+wifi_mac_path.write_text(wifi_mac.replace(old_wifi, new_wifi, 1))
+print("已配置 EW-6000GX Pro 的 LAN/WAN 接口与网卡 MAC 地址")
+PY
+
+  echo ">>> Ruijie EW-6000GX Pro DTS、镜像和网络定义已准备"
+fi
+
 if [ "${DEVICE:-}" = "tenda_be12-pro" ]; then
   echo "==== 准备 Tenda BE12 Pro 设备支持 ===="
   TENDA_DTS_SRC="${GITHUB_WORKSPACE}/patches/mt7987a-tenda-be12-pro.dts"
