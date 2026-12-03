@@ -148,14 +148,15 @@ echo "==== 分支: ${REPO_BRANCH} ===="
 
 rm -rf "${SRC_DIR}"
 
-git clone \
-  --depth=1 \
-  --single-branch \
-  --branch "${REPO_BRANCH}" \
-  "${REPO_URL}" \
-  "${SRC_DIR}"
-
+# lede-istore 分支专用：钉住 LEDE 到已验证提交（master 当前 6.18.66 内核与 backports 不兼容）
+LEDE_COMMIT="bc7f99dd449ac05543d8bbbd42b21ddb33c70cae"
+echo "==== 钉住提交: ${LEDE_COMMIT} ===="
+mkdir -p "${SRC_DIR}"
 cd "${SRC_DIR}"
+git init -q
+git remote add origin "${REPO_URL}"
+git fetch -q --depth 1 origin "${LEDE_COMMIT}"
+git checkout -q FETCH_HEAD
 
 echo ">>> LEDE 源码目录:"
 echo "${SRC_DIR}"
