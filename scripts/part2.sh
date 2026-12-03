@@ -57,28 +57,17 @@ if ! grep -q '^CONFIG_PACKAGE_luci-app-store=y' .config; then
   exit 1
 fi
 
-echo "==== 生成 iStore 中文语言文件（商店自带 lmo 在本树未生成，手动补） ===="
-# luci-app-store 靠 /usr/lib/lua/luci/i18n/iStore.zh-cn.lmo 判定前端语言，
-# 缺失时 vue_lang() 回退英文；这里用构建树的 po2lmo 现编一份放进 files/
-if [ ! -x "${SRC_DIR}/staging_dir/host/bin/po2lmo" ]; then
-  make package/feeds/luci/luci-base/host/compile -j"$(nproc)" || true
-fi
-PO2LMO="${SRC_DIR}/staging_dir/host/bin/po2lmo"
-ISTORE_PO_ZH_CN="$(find "${SRC_DIR}/feeds/istore" -path "*luci-app-store/src/po/zh-cn/iStore.po" 2>/dev/null | head -n 1)"
-ISTORE_PO_ZH_TW="$(find "${SRC_DIR}/feeds/istore" -path "*luci-app-store/src/po/zh-tw/iStore.po" 2>/dev/null | head -n 1)"
-if [ -x "${PO2LMO}" ] && [ -n "${ISTORE_PO_ZH_CN}" ] && [ -n "${ISTORE_PO_ZH_TW}" ]; then
-  mkdir -p "${SRC_DIR}/files/usr/lib/lua/luci/i18n"
-  "${PO2LMO}" "${ISTORE_PO_ZH_CN}" "${SRC_DIR}/files/usr/lib/lua/luci/i18n/iStore.zh-cn.lmo"
-  "${PO2LMO}" "${ISTORE_PO_ZH_TW}" "${SRC_DIR}/files/usr/lib/lua/luci/i18n/iStore.zh-tw.lmo"
-  LMO_SIZE="$(wc -c < "${SRC_DIR}/files/usr/lib/lua/luci/i18n/iStore.zh-cn.lmo")"
-  if [ "${LMO_SIZE}" -gt 1000 ]; then
-    echo ">>> iStore.zh-cn.lmo 已生成（${LMO_SIZE} 字节）"
-  else
-    echo "错误：iStore.zh-cn.lmo 异常小（${LMO_SIZE} 字节），终止构建"
-    exit 1
-  fi
+echo "==== 放入 iStore 中文语言文件（预编译 lmo，base64 存放于 scripts/） ===="
+# luci-app-store 靠 /usr/lib/lua/luci/i18n/iStore.zh-cn.lmo 判定前端语言（istore_vue_lang -> zh-cn），
+# 本树构建未生成该文件、商店会回退英文；lmo 已用官方 po2lmo 预编译并以 base64 随仓库携带，这里解码放入 files/
+ISTORE_LMO_DIR="${SRC_DIR}/files/usr/lib/lua/luci/i18n"
+mkdir -p "${ISTORE_LMO_DIR}"
+base64 -d "${BASE_DIR}/scripts/istore-i18n-zh-cn.b64" > "${ISTORE_LMO_DIR}/iStore.zh-cn.lmo"
+base64 -d "${BASE_DIR}/scripts/istore-i18n-zh-tw.b64" > "${ISTORE_LMO_DIR}/iStore.zh-tw.lmo"
+if [ -s "${ISTORE_LMO_DIR}/iStore.zh-cn.lmo" ] && grep -a -q 'zh-cn' "${ISTORE_LMO_DIR}/iStore.zh-cn.lmo"; then
+  echo ">>> iStore.zh-cn.lmo 已放入（$(wc -c < "${ISTORE_LMO_DIR}/iStore.zh-cn.lmo") 字节）"
 else
-  echo "错误：po2lmo 或 iStore.po 不可用（PO2LMO=${PO2LMO}，ZH_CN=${ISTORE_PO_ZH_CN}），终止构建"
+  echo "错误：iStore.zh-cn.lmo 解码失败或内容异常，终止构建"
   exit 1
 fi
 
