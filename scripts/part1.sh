@@ -802,6 +802,7 @@ managed = {
     "passwall_packages": "https://github.com/Openwrt-Passwall/openwrt-passwall-packages",
     "openclash": "https://github.com/vernesong/OpenClash",
     "luci_theme_argon": "https://github.com/jerrykuku/luci-theme-argon",
+    "istore": "https://github.com/linkease/istore",
 }
 
 feed_line = re.compile(
