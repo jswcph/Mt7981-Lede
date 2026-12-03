@@ -51,4 +51,11 @@ echo "==== 执行 make defconfig 解析依赖 ===="
 cd "${SRC_DIR}"
 make defconfig
 
+echo "==== 校验 iStore 是否被 defconfig 保留 ===="
+if ! grep -q '^CONFIG_PACKAGE_luci-app-store=y' .config || ! grep -q '^CONFIG_PACKAGE_luci-i18n-store-zh-cn=y' .config; then
+  echo "错误：iStore 未被选入最终配置（依赖不满足时 defconfig 会静默丢弃），终止构建"
+  grep -E 'CONFIG_PACKAGE_luci-app-store|CONFIG_PACKAGE_luci-i18n-store' .config || true
+  exit 1
+fi
+
 echo ">>> part2.sh 执行完毕，当前编译设备：${DEVICE}"
