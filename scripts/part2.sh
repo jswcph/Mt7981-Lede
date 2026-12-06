@@ -12,7 +12,7 @@ BASE_DIR="$GITHUB_WORKSPACE"   # 仓库根目录（本地调试可自行改成�
 [ -z "$BASE_DIR" ] && BASE_DIR="$(pwd)"
 
 if [ -z "${DEVICE}" ]; then
-  echo "错误：未指定 DEVICE 环境变量（例如 export DEVICE=h3c_magic-nx30-pro）"
+  echo "错误：未指定 DEVICE 环境变量（例如 export DEVICE=jdcloud_re-ss-01）"
   exit 1
 fi
 
@@ -33,18 +33,13 @@ cp -r "${BASE_DIR}/files/." "${SRC_DIR}/files/"
 # 确保首次开机脚本有执行权限（git 有时不保留执行位）
 find "${SRC_DIR}/files/etc/uci-defaults" -type f -exec chmod +x {} \;
 
-if [ "${DEVICE}" = "h3c_magic-nx30-pro" ]; then
-  echo "==== H3C NX30 Pro：跳过 Mihomo Meta 核心写回 ===="
-  rm -rf "${SRC_DIR}/files/etc/openclash"
+echo "==== 写回预编译的 Mihomo Meta 核心 ===="
+mkdir -p "${SRC_DIR}/files/etc/openclash/core"
+if [ -f "${SRC_DIR}/clash_meta" ]; then
+  cp "${SRC_DIR}/clash_meta" "${SRC_DIR}/files/etc/openclash/core/clash_meta"
+  chmod 0755 "${SRC_DIR}/files/etc/openclash/core/clash_meta"
 else
-  echo "==== 写回预编译的 Mihomo Meta 核心 ===="
-  mkdir -p "${SRC_DIR}/files/etc/openclash/core"
-  if [ -f "${SRC_DIR}/clash_meta" ]; then
-    cp "${SRC_DIR}/clash_meta" "${SRC_DIR}/files/etc/openclash/core/clash_meta"
-    chmod 0755 "${SRC_DIR}/files/etc/openclash/core/clash_meta"
-  else
-    echo "警告：未找到预编译的 clash_meta，跳过内核写入"
-  fi
+  echo "警告：未找到预编译的 clash_meta，跳过内核写入"
 fi
 
 echo "==== 执行 make defconfig 解析依赖 ===="
