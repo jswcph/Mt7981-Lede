@@ -153,10 +153,7 @@ jobs:
         run: |
           cd "$WORKDIR/openwrt"
           echo "使用 $(nproc) 线程编译，设备：$DEVICE"
-          if ! make -j"$(nproc)" V=sc; then
-            echo "$(nproc)线程编译失败，降级为单线程..."
-            make -j1 V=sc
-          fi
+          make -j"$(nproc)" V=sc
         timeout-minutes: 300
 
       - name: 整理固件产物
