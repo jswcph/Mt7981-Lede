@@ -143,12 +143,7 @@ jobs:
         run: |
           cd "$WORKDIR/openwrt"
           echo "===== 开始编译 $DEVICE ====="
-          if make -j"$(nproc)" V=sc; then
-            echo '===== 多线程编译成功 ====='
-          else
-            echo '===== 多线程失败，改用单线程重编 ====='
-            make -j1 V=sc
-          fi
+          make -j"$(nproc)" V=sc
 
       - name: 整理并上传固件
         shell: bash
