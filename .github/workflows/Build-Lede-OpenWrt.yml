@@ -153,6 +153,9 @@ jobs:
         run: |
           cd "$WORKDIR/openwrt"
           echo "使用 $(nproc) 线程编译，设备：$DEVICE"
+          # 先单独编 cmake 主机工具：dwarves 配置时要调用它，并行时它可能还没装完
+          # （#63/#66 两次都死在 dwarves 的 Could not find CMAKE_ROOT 抢跑上）
+          make -j"$(nproc)" tools/cmake/compile V=s
           make -j"$(nproc)" V=sc
         timeout-minutes: 300
 
