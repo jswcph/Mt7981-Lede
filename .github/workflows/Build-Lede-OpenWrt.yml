@@ -158,26 +158,31 @@ jobs:
           set -euo pipefail
           SRC="$WORKDIR/openwrt/bin/targets"
           OUT="$GITHUB_WORKSPACE/firmware/${DEVICE}"
-          DATE=$(date +'%Y%m%d')
           mkdir -p "$OUT"
           test -d "$SRC"
-          # 只保留固件本身（sysupgrade/factory），产物名 LEDE-<年月日>-<设备名>
-          find "$SRC" -type f \( -iname '*sysupgrade*.bin' -o -iname '*factory*.bin' \) -print0 |
+          # 只保留固件本身（sysupgrade/factory），产物名 LEDE-MT7621-<设备名>
+          find "$SRC" -type f \( -iname '*sysupgrade*.bin' -o -iname '*factory*.bin' -o -iname '*sysupgrade*.itb' -o -iname '*factory*.itb' \) -print0 |
           while IFS= read -r -d '' file; do
             case "$(basename "$file")" in
-              *factory*) NEW_NAME="LEDE-${DATE}-${DEVICE}-factory.bin" ;;
-              *) NEW_NAME="LEDE-${DATE}-${DEVICE}.bin" ;;
+              *factory*.itb) NEW_NAME="LEDE-MT7621-${DEVICE}-factory.itb" ;;
+              *factory*) NEW_NAME="LEDE-MT7621-${DEVICE}-factory.bin" ;;
+              *.itb) NEW_NAME="LEDE-MT7621-${DEVICE}.itb" ;;
+              *) NEW_NAME="LEDE-MT7621-${DEVICE}.bin" ;;
             esac
             cp "$file" "$OUT/$NEW_NAME"
             echo "已整理：$NEW_NAME"
           done
           echo "===== 已收集固件 ====="
           find "$OUT" -maxdepth 1 -type f -printf '%f (%s bytes)\n'
+          if ! find "$OUT" -maxdepth 1 -type f -print -quit | grep -q .; then
+            echo "ERROR: 未找到固件文件（sysupgrade / factory）"
+            exit 1
+          fi
 
       - name: 上传固件为 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LEDE-${{ matrix.device }}
+          name: LEDE-MT7621-${{ matrix.device }}
           path: firmware/${{ matrix.device }}
           retention-days: 7
           if-no-files-found: error
@@ -205,17 +210,14 @@ jobs:
           set -euo pipefail
           mkdir -p release
 
-          # 使用 -print0 + read，避免 find -exec 的反斜杠转义问题
-          find firmware -type f \
-            -iname '*.bin' \
-            -print0 |
+          find firmware -type f \( -iname '*.bin' -o -iname '*.itb' \) -print0 |
           while IFS= read -r -d '' file; do
             cp -f "$file" release/
           done
 
           echo "===== Release 文件列表 ====="
           find release -maxdepth 1 -type f -printf '%f (%s bytes)\n'
-          echo "tag=LEDE-MT7621-$(date +'%Y%m%d')-${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "tag=LEDE-MT7621-$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M')" >> "$GITHUB_OUTPUT"
 
       - name: 发布到 Release 页面
         uses: softprops/action-gh-release@v2
