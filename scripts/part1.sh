@@ -306,7 +306,7 @@ go mod download
 #=================================================
 # 编译 Mihomo
 #
-#   Architecture: ARM64 / AArch64
+#   Architecture: MIPSLE (MT7621, softfloat)
 #
 # 输出:
 #   ${SRC_DIR}/clash_meta
@@ -339,15 +339,15 @@ ls -lh "${SRC_DIR}/clash_meta"
 
 echo ">>> 检查 Mihomo ELF 架构:"
 
-if ! file "${SRC_DIR}/clash_meta" | grep -E "ARM aarch64|ARM64" >/dev/null 2>&1; then
-  echo "ERROR: clash_meta 不是 ARM64/aarch64 可执行文件"
+if ! file "${SRC_DIR}/clash_meta" | grep -E "ELF 32-bit LSB.*MIPS" >/dev/null 2>&1; then
+  echo "ERROR: clash_meta 不是 MIPSLE 可执行文件"
   file "${SRC_DIR}/clash_meta"
   exit 1
 fi
 
-echo ">>> Mihomo ARM64 核心编译成功"
+echo ">>> Mihomo MIPSLE 核心编译成功"
 echo ">>> 当前 GitHub Runner 是 x86_64"
-echo ">>> 不在 Runner 上执行 ARM64 clash_meta"
+echo ">>> 不在 Runner 上执行 MIPSLE clash_meta"
 
 
 #=================================================
