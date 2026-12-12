@@ -9,7 +9,5 @@ cat > RELEASE_NOTES.md << EOF
 - WiFi 名称：OpenWrt_2.4G / OpenWrt_5G
 - WiFi 密码：password
 - 内核版本：5.10
-
-详见 README。
 EOF
 echo "RELEASE_NOTES.md 生成完毕"
