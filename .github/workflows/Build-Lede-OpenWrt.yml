@@ -1,4 +1,4 @@
-name: Build Lede-OpenWrt
+name: Build LEDE-MT7621
 
 on:
 
@@ -11,51 +11,24 @@ on:
         type: choice
         options:
           - all
-          - glinet_gl-b3000
-          - jdcloud_re-cs-03
-          - linksys_mr5500
-          - linksys_mx2000
-          - linksys_mx5500
-          - linksys_spnmx56
-          - xiaomi_ax6000
-          - xiaomi_redmi-ax5400
-          - anysafe_e1
-          - cmiot_ax18
-          - dptech_ap3000-2c
-          - glinet_gl-ax1800
-          - glinet_gl-axt1800
-          - jdcloud_re-cs-02
-          - jdcloud_re-cs-07
-          - jdcloud_re-ss-01
-          - link_nn6000-v1
-          - link_nn6000-v2
-          - linksys_mr7350
-          - philips_ly1800
-          - qihoo_360v6
-          - redmi_ax5-jdcloud
-          - xiaomi_rm1800
-          - zn_m2
-          - aliyun_ap8220
-          - arcadyan_aw1000
-          - asus_rt-ax89x
-          - buffalo_wxr-5950ax12
-          - cmcc_rm2-6
-          - compex_wpq873
-          - dynalink_dl-wrx36
-          - edgecore_eap102
-          - edimax_cax1800
-          - netgear_rax120v2
-          - netgear_wax218
-          - netgear_wax620
-          - netgear_wax630
-          - prpl_haze
-          - qnap_301w
-          - redmi_ax6
-          - xiaomi_ax3600
-          - xiaomi_ax9000
-          - zbtlink_zbt-z800ax
-          - zte_mf269
-          - zyxel_nbg7815
+          - asus_rt-ac85p
+          - linksys_ea7500-v2
+          - linksys_ea8100-v1
+          - linksys_ea8100-v2
+          - netgear_r6220
+          - netgear_r6260
+          - netgear_r6350
+          - netgear_r6700-v2
+          - netgear_r6800
+          - netgear_r6850
+          - xiaomi_mi-router-3-pro
+          - xiaomi_mi-router-3g
+          - xiaomi_mi-router-3g-v2
+          - xiaomi_mi-router-4
+          - xiaomi_mi-router-ac2100
+          - xiaomi_mi-router-cr660x
+          - xiaomi_redmi-router-ac2100
+          - zte_e8820s
 
       repo_url:
         description: '源码仓库地址（默认为 coolsnowwolf/lede，找不到设备可换成 immortalwrt）'
@@ -82,7 +55,7 @@ jobs:
         run: |
           INPUT_DEVICE="${{ github.event.inputs.device }}"
           if [ -z "$INPUT_DEVICE" ] || [ "$INPUT_DEVICE" = "all" ]; then
-            echo 'matrix={"device":["glinet_gl-b3000","jdcloud_re-cs-03","linksys_mr5500","linksys_mx2000","linksys_mx5500","linksys_spnmx56","xiaomi_ax6000","xiaomi_redmi-ax5400","anysafe_e1","cmiot_ax18","dptech_ap3000-2c","glinet_gl-ax1800","glinet_gl-axt1800","jdcloud_re-cs-02","jdcloud_re-cs-07","jdcloud_re-ss-01","link_nn6000-v1","link_nn6000-v2","linksys_mr7350","philips_ly1800","qihoo_360v6","redmi_ax5-jdcloud","xiaomi_rm1800","zn_m2","aliyun_ap8220","arcadyan_aw1000","asus_rt-ax89x","buffalo_wxr-5950ax12","cmcc_rm2-6","compex_wpq873","dynalink_dl-wrx36","edgecore_eap102","edimax_cax1800","netgear_rax120v2","netgear_wax218","netgear_wax620","netgear_wax630","prpl_haze","qnap_301w","redmi_ax6","xiaomi_ax3600","xiaomi_ax9000","zbtlink_zbt-z800ax","zte_mf269","zyxel_nbg7815"]}' >> "$GITHUB_OUTPUT"
+            echo 'matrix={"device":["asus_rt-ac85p","linksys_ea7500-v2","linksys_ea8100-v1","linksys_ea8100-v2","netgear_r6220","netgear_r6260","netgear_r6350","netgear_r6700-v2","netgear_r6800","netgear_r6850","xiaomi_mi-router-3-pro","xiaomi_mi-router-3g","xiaomi_mi-router-3g-v2","xiaomi_mi-router-4","xiaomi_mi-router-ac2100","xiaomi_mi-router-cr660x","xiaomi_redmi-router-ac2100","zte_e8820s"]}' >> "$GITHUB_OUTPUT"
           else
             echo "matrix={\"device\":[\"$INPUT_DEVICE\"]}" >> "$GITHUB_OUTPUT"
           fi
@@ -185,42 +158,26 @@ jobs:
           set -euo pipefail
           SRC="$WORKDIR/openwrt/bin/targets"
           OUT="$GITHUB_WORKSPACE/firmware/${DEVICE}"
-          DATE=$(date +'%y%m%d')
+          DATE=$(date +'%Y%m%d')
           mkdir -p "$OUT"
           test -d "$SRC"
-
-          find "$SRC" -type f \
-            \( -iname '*sysupgrade*' -o -iname '*factory*' -o -iname '*recovery*.itb' -o -iname '*.itb' -o -iname '*.img.gz' \) \
-            -print0 |
+          # 只保留固件本身（sysupgrade/factory），产物名 LEDE-<年月日>-<设备名>
+          find "$SRC" -type f \( -iname '*sysupgrade*.bin' -o -iname '*factory*.bin' \) -print0 |
           while IFS= read -r -d '' file; do
-            BASE=$(basename "$file")
-            CLEAN_NAME="$BASE"
-            case "$BASE" in
-              openwrt-*) CLEAN_NAME="${BASE#openwrt-}" ;;
-            esac
-            case "$CLEAN_NAME" in
-              *.img.gz)
-                NAME="${CLEAN_NAME%.img.gz}"
-                NEW_NAME="Lede-${DEVICE}-${NAME}-${DATE}.img.gz"
-                ;;
-              *)
-                NAME="${CLEAN_NAME%.*}"
-                EXT="${CLEAN_NAME##*.}"
-                NEW_NAME="Lede-${DEVICE}-${NAME}-${DATE}.${EXT}"
-                ;;
+            case "$(basename "$file")" in
+              *factory*) NEW_NAME="LEDE-${DATE}-${DEVICE}-factory.bin" ;;
+              *) NEW_NAME="LEDE-${DATE}-${DEVICE}.bin" ;;
             esac
             cp "$file" "$OUT/$NEW_NAME"
             echo "已整理：$NEW_NAME"
           done
-
-          cp "$WORKDIR/openwrt/.config" "$OUT/Lede-${DEVICE}-config-${DATE}.seed" || true
           echo "===== 已收集固件 ====="
           find "$OUT" -maxdepth 1 -type f -printf '%f (%s bytes)\n'
 
       - name: 上传固件为 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ matrix.device }}
+          name: LEDE-${{ matrix.device }}
           path: firmware/${{ matrix.device }}
           retention-days: 7
           if-no-files-found: error
@@ -250,7 +207,7 @@ jobs:
 
           # 使用 -print0 + read，避免 find -exec 的反斜杠转义问题
           find firmware -type f \
-            \( -iname '*sysupgrade*' -o -iname '*factory*' -o -iname '*recovery*.itb' -o -iname '*.itb' -o -iname '*.img.gz' -o -iname '*.seed' \) \
+            -iname '*.bin' \
             -print0 |
           while IFS= read -r -d '' file; do
             cp -f "$file" release/
@@ -258,12 +215,12 @@ jobs:
 
           echo "===== Release 文件列表 ====="
           find release -maxdepth 1 -type f -printf '%f (%s bytes)\n'
-          echo "tag=firmware-$(date +'%Y.%m.%d')-${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "tag=LEDE-MT7621-$(date +'%Y%m%d')-${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
       - name: 发布到 Release 页面
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: Lede-OpenWrt构建 ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.tag }}
           body_path: RELEASE_NOTES.md
           files: release/*
