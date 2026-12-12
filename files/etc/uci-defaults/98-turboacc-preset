@@ -1,0 +1,11 @@
+#!/bin/sh
+# TurboACC 出厂预置：硬件流量卸载 + 全锥形 NAT + BBR，开机自启动。
+if [ -f /etc/config/turboacc ]; then
+	uci -q set turboacc.config.fastpath='flow_offloading'
+	uci -q set turboacc.config.fastpath_fo_hw='1'
+	uci -q set turboacc.config.fullcone='1'
+	uci -q set turboacc.config.tcpcca='bbr'
+	uci -q commit turboacc
+fi
+[ -x /etc/init.d/turboacc ] && /etc/init.d/turboacc enable
+exit 0

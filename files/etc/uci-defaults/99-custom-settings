@@ -20,16 +20,16 @@ if [ -n "$(uci -q get wireless.@wifi-iface[1])" ]; then
 fi
 
 
-# 5G 频段默认开启 160MHz 带宽
+# 5G 频段默认开启 80MHz 带宽
 # 优先按 band=5g 判断具体是哪个 wifi-device，避免设备顺序不固定导致设错频段
 for dev in $(uci -q show wireless | grep '=wifi-device' | cut -d. -f2 | cut -d= -f1); do
     band="$(uci -q get wireless.${dev}.band)"
     if [ "$band" = "5g" ]; then
         cur_htmode="$(uci -q get wireless.${dev}.htmode)"
         case "$cur_htmode" in
-            HE*)  uci set wireless.${dev}.htmode='HE160' ;;
-            EHT*) uci set wireless.${dev}.htmode='EHT160' ;;
-            *)    uci set wireless.${dev}.htmode='VHT160' ;;
+            HE*)  uci set wireless.${dev}.htmode='HE80' ;;
+            EHT*) uci set wireless.${dev}.htmode='EHT80' ;;
+            *)    uci set wireless.${dev}.htmode='VHT80' ;;
         esac
     fi
 done
