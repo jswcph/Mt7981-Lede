@@ -156,6 +156,8 @@ git clone \
   "${SRC_DIR}"
 
 cd "${SRC_DIR}"
+# 锁定 LEDE 提交：ramips 在此版本为 5.10 内核（最新版已升 6.18）
+git checkout -q 19ee132838ed55d1fbf32fdc59437b2df7def708
 
 echo ">>> LEDE 源码目录:"
 echo "${SRC_DIR}"
@@ -262,7 +264,7 @@ grep -nE '^[[:space:]]*src-' "${FEEDS_FILE}" || true
 unset FEEDS_FILE
 
 #=================================================
-# [4/5] 编译 Mihomo Meta ARM64
+# [4/5] 编译 Mihomo Meta MIPSLE
 #=================================================
 
 echo "==== [4/5] 准备 Mihomo Meta 核心 ===="
@@ -311,8 +313,8 @@ go mod download
 
 echo "==== 编译 Mihomo Meta 核心 ===="
 
-echo "==== 编译 ARM64 Mihomo Meta ===="
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 \
+echo "==== 编译 MIPSLE Mihomo Meta ===="
+CGO_ENABLED=0 GOOS=linux GOARCH=mipsle GOMIPS=softfloat \
   go build -tags with_gvisor -trimpath -ldflags "-s -w" \
   -o "${SRC_DIR}/clash_meta"
 
