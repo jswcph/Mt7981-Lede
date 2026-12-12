@@ -157,7 +157,8 @@ git clone \
 
 cd "${SRC_DIR}"
 # 锁定 LEDE 提交：ramips 在此版本为 5.10 内核（最新版已升 6.18）
-git checkout -q 19ee132838ed55d1fbf32fdc59437b2df7def708
+git fetch -q --depth=1 origin 19ee132838ed55d1fbf32fdc59437b2df7def708
+git checkout -q FETCH_HEAD
 
 echo ">>> LEDE 源码目录:"
 echo "${SRC_DIR}"
