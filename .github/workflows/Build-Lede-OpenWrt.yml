@@ -185,42 +185,31 @@ jobs:
           set -euo pipefail
           SRC="$WORKDIR/openwrt/bin/targets"
           OUT="$GITHUB_WORKSPACE/firmware/${DEVICE}"
-          DATE=$(date +'%y%m%d')
           mkdir -p "$OUT"
           test -d "$SRC"
-
-          find "$SRC" -type f \
-            \( -iname '*sysupgrade*' -o -iname '*factory*' -o -iname '*recovery*.itb' -o -iname '*.itb' -o -iname '*.img.gz' \) \
-            -print0 |
+          # 只保留固件本身（sysupgrade/factory），产物名 LEDE-qualcomm-<设备名>
+          find "$SRC" -type f \( -iname '*sysupgrade*.bin' -o -iname '*factory*.bin' -o -iname '*sysupgrade*.itb' -o -iname '*factory*.itb' \) -print0 |
           while IFS= read -r -d '' file; do
-            BASE=$(basename "$file")
-            CLEAN_NAME="$BASE"
-            case "$BASE" in
-              openwrt-*) CLEAN_NAME="${BASE#openwrt-}" ;;
-            esac
-            case "$CLEAN_NAME" in
-              *.img.gz)
-                NAME="${CLEAN_NAME%.img.gz}"
-                NEW_NAME="Lede-${DEVICE}-${NAME}-${DATE}.img.gz"
-                ;;
-              *)
-                NAME="${CLEAN_NAME%.*}"
-                EXT="${CLEAN_NAME##*.}"
-                NEW_NAME="Lede-${DEVICE}-${NAME}-${DATE}.${EXT}"
-                ;;
+            case "$(basename "$file")" in
+              *factory*.itb) NEW_NAME="LEDE-qualcomm-${DEVICE}-factory.itb" ;;
+              *factory*) NEW_NAME="LEDE-qualcomm-${DEVICE}-factory.bin" ;;
+              *.itb) NEW_NAME="LEDE-qualcomm-${DEVICE}.itb" ;;
+              *) NEW_NAME="LEDE-qualcomm-${DEVICE}.bin" ;;
             esac
             cp "$file" "$OUT/$NEW_NAME"
             echo "已整理：$NEW_NAME"
           done
-
-          cp "$WORKDIR/openwrt/.config" "$OUT/Lede-${DEVICE}-config-${DATE}.seed" || true
           echo "===== 已收集固件 ====="
           find "$OUT" -maxdepth 1 -type f -printf '%f (%s bytes)\n'
+          if ! find "$OUT" -maxdepth 1 -type f -print -quit | grep -q .; then
+            echo "ERROR: 未找到固件文件（sysupgrade / factory）"
+            exit 1
+          fi
 
       - name: 上传固件为 Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: firmware-${{ matrix.device }}
+          name: LEDE-qualcomm-${{ matrix.device }}
           path: firmware/${{ matrix.device }}
           retention-days: 7
           if-no-files-found: error
@@ -248,22 +237,19 @@ jobs:
           set -euo pipefail
           mkdir -p release
 
-          # 使用 -print0 + read，避免 find -exec 的反斜杠转义问题
-          find firmware -type f \
-            \( -iname '*sysupgrade*' -o -iname '*factory*' -o -iname '*recovery*.itb' -o -iname '*.itb' -o -iname '*.img.gz' -o -iname '*.seed' \) \
-            -print0 |
+          find firmware -type f \( -iname '*.bin' -o -iname '*.itb' \) -print0 |
           while IFS= read -r -d '' file; do
             cp -f "$file" release/
           done
 
           echo "===== Release 文件列表 ====="
           find release -maxdepth 1 -type f -printf '%f (%s bytes)\n'
-          echo "tag=firmware-$(date +'%Y.%m.%d')-${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "tag=LEDE-qualcomm-$(TZ=Asia/Shanghai date +'%Y%m%d-%H%M')" >> "$GITHUB_OUTPUT"
 
       - name: 发布到 Release 页面
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
-          name: Lede-OpenWrt构建 ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.tag }}
           body_path: RELEASE_NOTES.md
           files: release/*
